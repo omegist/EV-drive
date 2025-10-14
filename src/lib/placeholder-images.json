@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-background",
+      "description": "A futuristic, glowing city at night, viewed from above, with light trails from traffic.",
+      "imageUrl": "https://picsum.photos/seed/electrondrive/1920/1080",
+      "imageHint": "glowing city night"
+    }
+  ]
 }
