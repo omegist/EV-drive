@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -9,9 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CarFront, Zap, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { aiTripPlanner, type AiTripPlannerOutput } from "@/ai/flows/ai-trip-planner";
 import { toast } from "@/hooks/use-toast";
 
@@ -25,14 +25,53 @@ export default function TripPlannerPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [tripPlan, setTripPlan] = useState<AiTripPlannerOutput | null>(null);
 
+  const startInputRef = useRef<HTMLInputElement>(null);
+  const destinationInputRef = useRef<HTMLInputElement>(null);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       start: "",
       destination: "",
-      vehicleModel: "",
+      // This would be fetched from the user's profile
+      vehicleModel: "Tesla Model 3",
     },
   });
+
+  useEffect(() => {
+    const initAutocomplete = () => {
+      if (window.google && startInputRef.current && destinationInputRef.current) {
+        const options = {
+            types: ['(cities)'],
+            componentRestrictions: { country: "us" }
+        };
+
+        const startAutocomplete = new window.google.maps.places.Autocomplete(startInputRef.current, options);
+        startAutocomplete.addListener('place_changed', () => {
+          const place = startAutocomplete.getPlace();
+          form.setValue("start", place.formatted_address || place.name || "");
+        });
+
+        const destinationAutocomplete = new window.google.maps.places.Autocomplete(destinationInputRef.current, options);
+        destinationAutocomplete.addListener('place_changed', () => {
+          const place = destinationAutocomplete.getPlace();
+          form.setValue("destination", place.formatted_address || place.name || "");
+        });
+      }
+    };
+
+     if (window.google) {
+      initAutocomplete();
+    } else {
+      const script = document.createElement("script");
+      script.src = `https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=places`;
+      script.async = true;
+      script.defer = true;
+      script.onload = initAutocomplete;
+      document.head.appendChild(script);
+    }
+  }, [form]);
+
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -78,7 +117,7 @@ export default function TripPlannerPage() {
                     <FormItem>
                       <FormLabel>Starting Point</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Los Angeles, CA" {...field} />
+                        <Input placeholder="e.g., Los Angeles, CA" {...field} ref={startInputRef} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -91,7 +130,7 @@ export default function TripPlannerPage() {
                     <FormItem>
                       <FormLabel>Destination</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., San Francisco, CA" {...field} />
+                        <Input placeholder="e.g., San Francisco, CA" {...field} ref={destinationInputRef} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -103,20 +142,9 @@ export default function TripPlannerPage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Vehicle Model</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select your EV model" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="Tesla Model 3">Tesla Model 3</SelectItem>
-                          <SelectItem value="Ford Mustang Mach-E">Ford Mustang Mach-E</SelectItem>
-                          <SelectItem value="Rivian R1T">Rivian R1T</SelectItem>
-                          <SelectItem value="Hyundai Ioniq 5">Hyundai Ioniq 5</SelectItem>
-                          <SelectItem value="Other">Other</SelectItem>
-                        </SelectContent>
-                      </Select>
+                       <FormControl>
+                        <Input {...field} readOnly className="bg-muted/50"/>
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}

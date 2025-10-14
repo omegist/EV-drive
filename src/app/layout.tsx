@@ -1,8 +1,10 @@
+
 import type { Metadata } from 'next';
 import { Inter, Space_Grotesk, Source_Code_Pro } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
+import Script from 'next/script';
 
 const fontBody = Inter({
   subsets: ['latin'],
@@ -47,6 +49,10 @@ export default function RootLayout({
       )}>
         {children}
         <Toaster />
+        <Script
+          src={`https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=places`}
+          strategy="beforeInteractive"
+        />
       </body>
     </html>
   );

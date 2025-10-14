@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -10,7 +11,7 @@ import {
   CalendarClock,
   MessageCircle,
   Wallet,
-  Settings,
+  User,
   Zap,
 } from "lucide-react";
 
@@ -32,7 +33,7 @@ const navItems = [
 ];
 
 const bottomNavItems = [
-  { href: "/settings", icon: Settings, label: "Settings" },
+  { href: "/profile", icon: User, label: "Profile" },
 ];
 
 const GlowingIcon = ({ icon: Icon, isActive }: { icon: React.ElementType, isActive: boolean }) => (

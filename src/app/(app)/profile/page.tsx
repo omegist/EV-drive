@@ -1,0 +1,105 @@
+
+"use client";
+
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { User, Car, Hash } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+
+const profileSchema = z.object({
+  carName: z.string().min(1, "Car name is required."),
+  modelName: z.string().min(1, "Model name is required."),
+  numberPlate: z.string().min(1, "Number plate is required."),
+});
+
+export default function ProfilePage() {
+  const form = useForm<z.infer<typeof profileSchema>>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      carName: "My EV",
+      modelName: "Tesla Model 3",
+      numberPlate: "ELDRV 01",
+    },
+  });
+
+  function onSubmit(values: z.infer<typeof profileSchema>) {
+    // Here you would typically save the data to a backend (e.g., Firestore)
+    console.log(values);
+    toast({
+      title: "Profile Saved!",
+      description: "Your vehicle details have been updated.",
+    });
+  }
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-headline font-bold flex items-center gap-2">
+          <User className="w-8 h-8 text-primary" />
+          My Profile
+        </h1>
+        <p className="text-muted-foreground">Manage your vehicle and personal details.</p>
+      </div>
+
+      <Card className="bg-card/50 backdrop-blur-sm max-w-2xl mx-auto">
+        <CardHeader>
+          <CardTitle>Vehicle Details</CardTitle>
+          <CardDescription>Keep your car information up to date for a personalized experience.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <FormField
+                control={form.control}
+                name="carName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-2"><Car className="w-4 h-4"/>Car Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., My Speedy EV" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="modelName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-2"><Car className="w-4 h-4" />Vehicle Model</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Tesla Model Y" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="numberPlate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-2"><Hash className="w-4 h-4" />Number Plate</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., EV-12345" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" className="w-full">
+                Save Changes
+              </Button>
+            </form>
+          </Form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
