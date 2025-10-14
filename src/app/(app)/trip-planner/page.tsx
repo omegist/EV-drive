@@ -59,16 +59,12 @@ export default function TripPlannerPage() {
         });
       }
     };
-
-     if (window.google) {
+    
+    // Check if google maps is available
+    if (typeof window.google !== 'undefined' && typeof window.google.maps !== 'undefined') {
       initAutocomplete();
     } else {
-      const script = document.createElement("script");
-      script.src = `https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=places`;
-      script.async = true;
-      script.defer = true;
-      script.onload = initAutocomplete;
-      document.head.appendChild(script);
+        console.warn("Google Maps script not loaded. Autocomplete will be disabled.");
     }
   }, [form]);
 
