@@ -17,22 +17,38 @@ const stations = [
   { id: 3, name: 'Volttic EV Charging', address: 'Sector 29, Gurgaon, Haryana', lat: 28.4673, lng: 77.0653 },
   { id: 4, name: 'Tata Power EZ Charge', address: 'Sector 17, Chandigarh', lat: 30.7415, lng: 76.7766 },
   { id: 5, name: 'Jaipur EV Point', address: 'C-Scheme, Jaipur, Rajasthan', lat: 26.9037, lng: 75.7930 },
+  { id: 18, name: 'EESL Charging Station', address: 'The Mall, Shimla, Himachal Pradesh', lat: 31.1048, lng: 77.1734 },
+  { id: 19, name: 'Charge My EV', address: 'Gandhi Nagar, Jammu, Jammu and Kashmir', lat: 32.7036, lng: 74.8721 },
+  { id: 20, name: 'Tata Power EZ Charge', address: 'Rajpur Road, Dehradun, Uttarakhand', lat: 30.3165, lng: 78.0322 },
+  { id: 21, name: 'Statiq Charging', address: 'Mall Road, Amritsar, Punjab', lat: 31.6340, lng: 74.8723 },
 
   // West India
   { id: 6, name: 'Magenta ChargeGrid', address: 'Bandra Kurla Complex, Mumbai, Maharashtra', lat: 19.0689, lng: 72.8693 },
   { id: 7, name: 'Ather Grid Pune', address: 'Koregaon Park, Pune, Maharashtra', lat: 18.5362, lng: 73.8938 },
   { id: 8, name: 'Adani EV Charging', address: 'SG Highway, Ahmedabad, Gujarat', lat: 23.0380, lng: 72.5083 },
+  { id: 22, name: 'Goan Chargers', address: 'Panjim, Goa', lat: 15.4909, lng: 73.8278 },
 
   // South India
   { id: 9, name: 'Bescom EV Charging', address: 'Indiranagar, Bengaluru, Karnataka', lat: 12.9784, lng: 77.6408 },
   { id: 10, name: 'Zeon Charging', address: 'T. Nagar, Chennai, Tamil Nadu', lat: 13.0400, lng: 80.2435 },
   { id: 11, name: 'Fortum Charge & Drive', address: 'Hitech City, Hyderabad, Telangana', lat: 17.4486, lng: 78.3908 },
   { id: 12, name: 'Relux Electric', address: 'Kochi, Kerala', lat: 9.9312, lng: 76.2673 },
+  { id: 23, name: 'APEPDCL EV Station', address: 'MVP Colony, Visakhapatnam, Andhra Pradesh', lat: 17.7381, lng: 83.3323 },
 
   // East India
   { id: 13, name: 'NKDA EV Charging', address: 'New Town, Kolkata, West Bengal', lat: 22.5786, lng: 88.4728 },
   { id: 14, name: 'Tata Power EZ Charge', address: 'Patia, Bhubaneswar, Odisha', lat: 20.3544, lng: 85.8189 },
   { id: 15, name: 'Charge Now', address: 'Dispur, Guwahati, Assam', lat: 26.1367, lng: 91.7929 },
+  { id: 24, name: 'Bihar EV Charge', address: 'Fraser Road, Patna, Bihar', lat: 25.6096, lng: 85.1393 },
+  { id: 25, name: 'JSEB EV Station', address: 'Ranchi, Jharkhand', lat: 23.3441, lng: 85.3096 },
+  { id: 26, name: 'Urja Arun', address: 'Itanagar, Arunachal Pradesh', lat: 27.0844, lng: 93.6053 },
+  { id: 27, name: 'PowerGrid EV', address: 'Imphal, Manipur', lat: 24.8170, lng: 93.9368 },
+  { id: 28, name: 'Meghalaya Power', address: 'Shillong, Meghalaya', lat: 25.5788, lng: 91.8933 },
+  { id: 29, name: 'Mizoram EV Grid', address: 'Aizawl, Mizoram', lat: 23.7271, lng: 92.7176 },
+  { id: 30, name: 'Naga Power', address: 'Kohima, Nagaland', lat: 25.6749, lng: 94.1100 },
+  { id: 31, name: 'TSECL EV', address: 'Agartala, Tripura', lat: 23.8315, lng: 91.2868 },
+  { id: 32, name: 'Sikkim Renewable', address: 'Gangtok, Sikkim', lat: 27.3389, lng: 88.6065 },
+
 
   // Central India
   { id: 16, name: 'MP Metro EV Charge', address: 'MP Nagar, Bhopal, Madhya Pradesh', lat: 23.2333, lng: 77.4333 },
@@ -93,8 +109,10 @@ export default function MapInner() {
       }).addTo(map);
 
       // Add user marker
-      L.marker(userLocation, { icon: userIcon }).addTo(map)
-        .bindPopup('<div class="p-1 font-bold">You are here!</div>');
+      if (userLocation[0] !== 20.5937) { // Only add user marker if it's not the fallback
+        L.marker(userLocation, { icon: userIcon }).addTo(map)
+          .bindPopup('<div class="p-1 font-bold">You are here!</div>');
+      }
 
       // Add station markers
       stations.forEach(station => {
@@ -201,28 +219,10 @@ export default function MapInner() {
         .custom-marker-icon .relative svg {
           filter: drop-shadow(0 0 5px currentColor);
         }
-        .leaflet-popup-content #book-slot-1,
-        .leaflet-popup-content #book-slot-2,
-        .leaflet-popup-content #book-slot-3,
-        .leaflet-popup-content #book-slot-4,
-        .leaflet-popup-content #book-slot-5,
-        .leaflet-popup-content #book-slot-6,
-        .leaflet-popup-content #book-slot-7,
-        .leaflet-popup-content #book-slot-8,
-        .leaflet-popup-content #book-slot-9,
-        .leaflet-popup-content #book-slot-10,
-        .leaflet-popup-content #book-slot-11,
-        .leaflet-popup-content #book-slot-12,
-        .leaflet-popup-content #book-slot-13,
-        .leaflet-popup-content #book-slot-14,
-        .leaflet-popup-content #book-slot-15,
-        .leaflet-popup-content #book-slot-16,
-        .leaflet-popup-content #book-slot-17 {
+        .leaflet-popup-content button[id^="book-slot-"] {
             background-color: hsl(var(--primary));
             color: hsl(var(--primary-foreground));
         }
       `}</style>
     </>
   );
-
-    
