@@ -135,6 +135,7 @@ const EVMap = () => {
   const [userLocation, setUserLocation] = useState < [number, number] | null > (null);
   const [selectedStation, setSelectedStation] = useState < any | null > (null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const mapRef = useRef<L.Map | null>(null);
 
   useEffect(() => {
     navigator.geolocation.getCurrentPosition(
@@ -147,6 +148,12 @@ const EVMap = () => {
         setUserLocation([37.7749, -122.4194]);
       }
     );
+    return () => {
+        if (mapRef.current) {
+            mapRef.current.remove();
+            mapRef.current = null;
+        }
+    }
   }, []);
 
   const handleBookSlot = (station: any) => {
@@ -167,6 +174,7 @@ const EVMap = () => {
   return (
     <>
       <MapContainer
+        whenCreated={(mapInstance) => { mapRef.current = mapInstance }}
         center={userLocation}
         zoom={13}
         className="h-full w-full rounded-lg"
