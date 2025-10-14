@@ -2,71 +2,26 @@
 'use client';
 
 import 'leaflet/dist/leaflet.css';
-import React,
-{
-  useState,
-  useEffect,
-  useRef
-} from 'react';
-import {
-  MapContainer,
-  TileLayer,
-  Marker,
-  Popup,
-  useMap
-} from 'react-leaflet';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import {
-  motion
-} from 'framer-motion';
-import {
-  Button
-} from './ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter
-} from './ui/dialog';
-import {
-  BatteryCharging,
-  MapPin,
-  X
-} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Button } from './ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './ui/dialog';
+import { BatteryCharging, MapPin } from 'lucide-react';
 
 // Station data
-const stations = [{
-  id: 1,
-  name: 'Volta EV Charging',
-  address: '123 Electric Ave, San Francisco, CA',
-  lat: 37.7749,
-  lng: -122.4194,
-}, {
-  id: 2,
-  name: 'GreenCharge Point',
-  address: '456 Power St, Oakland, CA',
-  lat: 37.8044,
-  lng: -122.2712,
-}, {
-  id: 3,
-  name: 'Electron Hub',
-  address: '789 Circuit Rd, Berkeley, CA',
-  lat: 37.8715,
-  lng: -122.273,
-}, {
-  id: 4,
-  name: 'EV Fast & Go',
-  address: '101 Kilowatt Ln, San Mateo, CA',
-  lat: 37.5629,
-  lng: -122.3255,
-}, ];
+const stations = [
+  { id: 1, name: 'Volta EV Charging', address: '123 Electric Ave, San Francisco, CA', lat: 37.7749, lng: -122.4194 },
+  { id: 2, name: 'GreenCharge Point', address: '456 Power St, Oakland, CA', lat: 37.8044, lng: -122.2712 },
+  { id: 3, name: 'Electron Hub', address: '789 Circuit Rd, Berkeley, CA', lat: 37.8715, lng: -122.273 },
+  { id: 4, name: 'EV Fast & Go', address: '101 Kilowatt Ln, San Mateo, CA', lat: 37.5629, lng: -122.3255 },
+];
 
 const createMarkerIcon = (color = 'green', glowColor = 'lime') => {
   const iconHtml = `
     <div class="relative flex items-center justify-center">
-      <div class="animate-pulse absolute w-8 h-8 bg-${glowColor}-500 rounded-full blur-md opacity-75" style="background-color: ${glowColor};"></div>
+      <div class="animate-pulse absolute w-8 h-8 rounded-full blur-md opacity-75" style="background-color: ${glowColor};"></div>
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="${color}" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="relative z-10 lucide lucide-map-pin">
         <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
         <circle cx="12" cy="10" r="3"/>
@@ -82,65 +37,89 @@ const createMarkerIcon = (color = 'green', glowColor = 'lime') => {
   });
 };
 
-
 const stationIcon = createMarkerIcon('#7CFC00', 'rgba(124, 252, 0, 0.7)');
 const userIcon = createMarkerIcon('#1E90FF', 'rgba(30, 144, 255, 0.7)');
 
-
-const AnimatedMarker = ({
-  position,
-  icon,
-  children
-}: {
-  position: [number, number];icon: L.DivIcon;children: React.ReactNode;
-}) => {
-  const markerRef = useRef < L.Marker > (null);
-
+const AnimatedMarker = ({ position, icon, children }: { position: [number, number]; icon: L.DivIcon; children: React.ReactNode; }) => {
   return (
-    <Marker ref={markerRef} position={position} icon={icon}>
+    <Marker position={position} icon={icon}>
       {children}
     </Marker>
   );
 };
 
-const MapUpdater = ({
-  userLocation,
-  stations
-}: {
-  userLocation: [number, number] | null;stations: any[];
-}) => {
+const MapUpdater = ({ userLocation, stations }: { userLocation: [number, number] | null; stations: any[]; }) => {
   const map = useMap();
   useEffect(() => {
     if (userLocation && stations.length > 0) {
-        const allPoints: L.LatLngExpression[] = [...stations.map(s => [s.lat, s.lng]), userLocation];
-        const bounds = L.latLngBounds(allPoints);
-        if (bounds.isValid()) {
-            map.fitBounds(bounds, { padding: [50, 50] });
-        }
+      const allPoints: L.LatLngExpression[] = [...stations.map(s => [s.lat, s.lng]), userLocation];
+      const bounds = L.latLngBounds(allPoints);
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, { padding: [50, 50] });
+      }
     } else if (userLocation) {
-        map.setView(userLocation, 13);
+      map.setView(userLocation, 13);
     }
   }, [userLocation, stations, map]);
   return null;
 };
 
-const EVMap = () => {
-  const [userLocation, setUserLocation] = useState < [number, number] | null > (null);
-  const [selectedStation, setSelectedStation] = useState < any | null > (null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  
-  useEffect(() => {
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setUserLocation([position.coords.latitude, position.coords.longitude]);
-      },
-      (error) => {
-        console.error('Error getting user location:', error);
-        // Default to SF if geolocation fails
-        setUserLocation([37.7749, -122.4194]);
-      }
-    );
+// This is the actual map component
+const Map = ({ userLocation, onBookSlot }: { userLocation: [number, number]; onBookSlot: (station: any) => void }) => {
+  return (
+    <MapContainer
+      center={userLocation}
+      zoom={13}
+      className="h-full w-full rounded-lg"
+      zoomControl={false}
+    >
+      <TileLayer
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        className="dark-tile-layer" // Custom class for dark theme
+      />
 
+      <MapUpdater userLocation={userLocation} stations={stations} />
+
+      {/* User Location Marker */}
+      <AnimatedMarker position={userLocation} icon={userIcon}>
+        <Popup>
+          <div className="p-1 font-bold">You are here!</div>
+        </Popup>
+      </AnimatedMarker>
+
+      {/* Station Markers */}
+      {stations.map((station) => (
+        <AnimatedMarker key={station.id} position={[station.lat, station.lng]} icon={stationIcon}>
+          <Popup closeButton={false}>
+            <div className="bg-card/70 backdrop-blur-sm rounded-lg p-3 text-foreground border-none w-52">
+              <h3 className="font-bold font-headline text-primary">{station.name}</h3>
+              <p className="text-xs text-muted-foreground">{station.address}</p>
+              <div className="flex items-center gap-2 my-2 text-sm">
+                <BatteryCharging className="w-4 h-4 text-primary" />
+                <span className="font-semibold">{Math.floor(Math.random() * 5) + 1} / 5 Slots Available</span>
+              </div>
+              <Button size="sm" className="w-full mt-2" onClick={() => onBookSlot(station)}>
+                Book Slot
+              </Button>
+            </div>
+          </Popup>
+        </AnimatedMarker>
+      ))}
+    </MapContainer>
+  )
+}
+
+const EVMap = () => {
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const [selectedStation, setSelectedStation] = useState<any | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    // We are setting a static location here because navigator.geolocation can be slow
+    // and this ensures the map loads reliably for demonstration.
+    // In a real app, you would handle the loading state more gracefully.
+    setUserLocation([37.7749, -122.4194]); 
   }, []);
 
   const handleBookSlot = (station: any) => {
@@ -148,59 +127,17 @@ const EVMap = () => {
     setIsModalOpen(true);
   };
 
-  const availableSlots = React.useMemo(() => selectedStation ? Math.floor(Math.random() * 5) + 1 : 0, [selectedStation]);
+  const availableSlots = useMemo(() => selectedStation ? Math.floor(Math.random() * 5) + 1 : 0, [selectedStation]);
 
-  if (!userLocation) {
-    return (
-      <div className="flex h-full w-full items-center justify-center bg-background">
-        <p className="text-muted-foreground">Getting your location...</p>
-      </div>
-    );
-  }
-  
   return (
     <>
-      <MapContainer
-        key={userLocation.toString()} // Force re-render when location changes
-        center={userLocation}
-        zoom={13}
-        className="h-full w-full rounded-lg"
-        zoomControl={false}
-      >
-        <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          className="dark-tile-layer" // Custom class for dark theme
-        />
-
-        <MapUpdater userLocation={userLocation} stations={stations} />
-
-        {/* User Location Marker */}
-        <AnimatedMarker position={userLocation} icon={userIcon}>
-          <Popup>
-            <div className="p-1 font-bold">You are here!</div>
-          </Popup>
-        </AnimatedMarker>
-
-        {/* Station Markers */}
-        {stations.map((station) => (
-          <AnimatedMarker key={station.id} position={[station.lat, station.lng]} icon={stationIcon}>
-            <Popup closeButton={false}>
-              <div className="bg-card/70 backdrop-blur-sm rounded-lg p-3 text-foreground border-none w-52">
-                <h3 className="font-bold font-headline text-primary">{station.name}</h3>
-                <p className="text-xs text-muted-foreground">{station.address}</p>
-                <div className="flex items-center gap-2 my-2 text-sm">
-                  <BatteryCharging className="w-4 h-4 text-primary" />
-                  <span className="font-semibold">{Math.floor(Math.random() * 5) + 1} / 5 Slots Available</span>
-                </div>
-                <Button size="sm" className="w-full mt-2" onClick={() => handleBookSlot(station)}>
-                  Book Slot
-                </Button>
-              </div>
-            </Popup>
-          </AnimatedMarker>
-        ))}
-      </MapContainer>
+      {userLocation ? (
+        <Map userLocation={userLocation} onBookSlot={handleBookSlot} />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center bg-background">
+          <p className="text-muted-foreground">Getting your location...</p>
+        </div>
+      )}
 
       {/* Booking Modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
