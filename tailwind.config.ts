@@ -66,8 +66,6 @@ export default {
           border: 'hsl(var(--sidebar-border))',
           ring: 'hsl(var(--sidebar-ring))',
         },
-        'lime-500': '#84cc16',
-        'blue-500': '#3b82f6',
       },
       borderRadius: {
         lg: 'var(--radius)',

@@ -64,25 +64,27 @@ const stations = [{
 }, ];
 
 const createMarkerIcon = (color = 'green', glowColor = 'lime') => {
+  const iconHtml = `
+    <div class="relative flex items-center justify-center">
+      <div class="animate-pulse absolute w-8 h-8 bg-${glowColor}-500 rounded-full blur-md opacity-75" style="background-color: ${glowColor};"></div>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="${color}" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="relative z-10 lucide lucide-map-pin">
+        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+    </div>
+  `;
   return L.divIcon({
     className: 'custom-marker-icon',
-    html: `
-      <div class="relative flex items-center justify-center">
-        <div class="animate-pulse absolute w-8 h-8 bg-${glowColor}-500 rounded-full blur-md opacity-75"></div>
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="${color}" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="relative z-10 lucide lucide-map-pin">
-          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-          <circle cx="12" cy="10" r="3"/>
-        </svg>
-      </div>
-    `,
+    html: iconHtml,
     iconSize: [24, 24],
     iconAnchor: [12, 24],
     popupAnchor: [0, -24],
   });
 };
 
-const stationIcon = createMarkerIcon('#7CFC00', 'lime');
-const userIcon = createMarkerIcon('#1E90FF', 'blue');
+
+const stationIcon = createMarkerIcon('#7CFC00', 'rgba(124, 252, 0, 0.7)');
+const userIcon = createMarkerIcon('#1E90FF', 'rgba(30, 144, 255, 0.7)');
 
 
 const AnimatedMarker = ({
@@ -95,18 +97,9 @@ const AnimatedMarker = ({
   const markerRef = useRef < L.Marker > (null);
 
   return (
-    <motion.div initial= {{ scale: 0, opacity: 0 }}
-    animate = {{ scale: 1, opacity: 1 }}
-    transition = {{
-        type: 'spring',
-        stiffness: 260,
-        damping: 20,
-        delay: Math.random() * 0.5,
-      }}>
-      <Marker ref={markerRef} position={position} icon={icon}>
-        {children}
-      </Marker>
-    </motion.div>
+    <Marker ref={markerRef} position={position} icon={icon}>
+      {children}
+    </Marker>
   );
 };
 
@@ -118,14 +111,14 @@ const MapUpdater = ({
 }) => {
   const map = useMap();
   useEffect(() => {
-    if (!userLocation) return;
-
-    const allPoints = [...stations.map(s => [s.lat, s.lng]), userLocation];
-    const bounds = L.latLngBounds(allPoints as L.LatLngExpression[]);
-    if (bounds.isValid()) {
-      map.fitBounds(bounds, {
-        padding: [50, 50]
-      });
+    if (userLocation && stations.length > 0) {
+        const allPoints: L.LatLngExpression[] = [...stations.map(s => [s.lat, s.lng]), userLocation];
+        const bounds = L.latLngBounds(allPoints);
+        if (bounds.isValid()) {
+            map.fitBounds(bounds, { padding: [50, 50] });
+        }
+    } else if (userLocation) {
+        map.setView(userLocation, 13);
     }
   }, [userLocation, stations, map]);
   return null;
@@ -147,6 +140,7 @@ const EVMap = () => {
         setUserLocation([37.7749, -122.4194]);
       }
     );
+
   }, []);
 
   const handleBookSlot = (station: any) => {
@@ -154,7 +148,7 @@ const EVMap = () => {
     setIsModalOpen(true);
   };
 
-  const availableSlots = React.useMemo(() => Math.floor(Math.random() * 5) + 1, [selectedStation]);
+  const availableSlots = React.useMemo(() => selectedStation ? Math.floor(Math.random() * 5) + 1 : 0, [selectedStation]);
 
   if (!userLocation) {
     return (
@@ -163,11 +157,11 @@ const EVMap = () => {
       </div>
     );
   }
-
+  
   return (
     <>
       <MapContainer
-        key={Date.now()}
+        key={userLocation.toString()} // Force re-render when location changes
         center={userLocation}
         zoom={13}
         className="h-full w-full rounded-lg"
@@ -246,7 +240,7 @@ const EVMap = () => {
         .dark-tile-layer {
           filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7);
         }
-        .custom-marker-icon {
+        .custom-marker-icon .relative svg {
           filter: drop-shadow(0 0 5px currentColor);
         }
       `}</style>
