@@ -71,9 +71,15 @@ export default function MapInner() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
-    // In a real app, you would use navigator.geolocation.
-    // For this demo, we're setting a static location to ensure reliability.
-    setUserLocation([37.7749, -122.4194]);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserLocation([position.coords.latitude, position.coords.longitude]);
+      },
+      () => {
+        // Fallback location if geolocation fails or is denied
+        setUserLocation([37.7749, -122.4194]);
+      }
+    );
   }, []);
 
   const handleBookSlot = (station: any) => {
@@ -180,4 +186,3 @@ export default function MapInner() {
     </>
   );
 };
-

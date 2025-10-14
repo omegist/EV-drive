@@ -1,10 +1,9 @@
-
 'use client';
 
+import React from 'react';
 import dynamic from 'next/dynamic';
 import { Loader } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
-import React from 'react';
 
 // Dynamically import the map component to ensure it's only client-side
 const MapInner = dynamic(() => import('./MapInner'), {
