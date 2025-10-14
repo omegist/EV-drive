@@ -2,8 +2,7 @@
 'use client';
 
 import 'leaflet/dist/leaflet.css';
-import React, { useState, useEffect, useMemo } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import L from 'leaflet';
 import { motion } from 'framer-motion';
 import { Button } from './ui/button';
@@ -40,35 +39,13 @@ const createMarkerIcon = (color = 'green', glowColor = 'lime') => {
 const stationIcon = createMarkerIcon('#7CFC00', 'rgba(124, 252, 0, 0.7)');
 const userIcon = createMarkerIcon('#1E90FF', 'rgba(30, 144, 255, 0.7)');
 
-const AnimatedMarker = ({ position, icon, children }: { position: [number, number]; icon: L.DivIcon; children: React.ReactNode; }) => {
-  return (
-    <Marker position={position} icon={icon}>
-      {children}
-    </Marker>
-  );
-};
-
-const MapUpdater = ({ userLocation, stations }: { userLocation: [number, number] | null; stations: any[]; }) => {
-  const map = useMap();
-  useEffect(() => {
-    if (userLocation && stations.length > 0) {
-      const allPoints: L.LatLngExpression[] = [...stations.map(s => [s.lat, s.lng]), userLocation];
-      const bounds = L.latLngBounds(allPoints);
-      if (bounds.isValid()) {
-        map.fitBounds(bounds, { padding: [50, 50] });
-      }
-    } else if (userLocation) {
-      map.setView(userLocation, 13);
-    }
-  }, [userLocation, stations, map]);
-  return null;
-};
-
 
 export default function MapInner() {
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [selectedStation, setSelectedStation] = useState<any | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const mapRef = useRef<L.Map | null>(null);
+  const mapContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     navigator.geolocation.getCurrentPosition(
@@ -81,6 +58,62 @@ export default function MapInner() {
       }
     );
   }, []);
+
+  useEffect(() => {
+    if (mapContainerRef.current && userLocation && !mapRef.current) {
+      const map = L.map(mapContainerRef.current).setView(userLocation, 13);
+      mapRef.current = map;
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        className: 'dark-tile-layer'
+      }).addTo(map);
+
+      // Add user marker
+      L.marker(userLocation, { icon: userIcon }).addTo(map)
+        .bindPopup('<div class="p-1 font-bold">You are here!</div>');
+
+      // Add station markers
+      stations.forEach(station => {
+        const marker = L.marker([station.lat, station.lng], { icon: stationIcon }).addTo(map);
+        
+        const popupContent = `
+          <div class="bg-card/70 backdrop-blur-sm rounded-lg p-3 text-foreground border-none w-52">
+            <h3 class="font-bold font-headline text-primary">${station.name}</h3>
+            <p class="text-xs text-muted-foreground">${station.address}</p>
+            <div class="flex items-center gap-2 my-2 text-sm">
+              <span class="font-semibold">${Math.floor(Math.random() * 5) + 1} / 5 Slots Available</span>
+            </div>
+            <button id="book-slot-${station.id}" class="w-full mt-2 bg-primary text-primary-foreground px-2 py-1 rounded-md text-sm">
+              Book Slot
+            </button>
+          </div>
+        `;
+        
+        marker.bindPopup(popupContent, {closeButton: false});
+
+        marker.on('popupopen', () => {
+            const bookButton = document.getElementById(`book-slot-${station.id}`);
+            bookButton?.addEventListener('click', () => {
+                handleBookSlot(station);
+            });
+        });
+      });
+      
+      const allPoints: L.LatLngExpression[] = [...stations.map(s => [s.lat, s.lng] as L.LatLngExpression), userLocation];
+      const bounds = L.latLngBounds(allPoints);
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, { padding: [50, 50] });
+      }
+    }
+
+    return () => {
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+      }
+    };
+  }, [userLocation]);
 
   const handleBookSlot = (station: any) => {
     setSelectedStation(station);
@@ -102,45 +135,8 @@ export default function MapInner() {
 
   return (
     <>
-      <MapContainer
-        center={userLocation}
-        zoom={13}
-        className="h-full w-full rounded-lg"
-        zoomControl={false}
-      >
-        <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          className="dark-tile-layer" // Custom class for dark theme
-        />
-
-        <MapUpdater userLocation={userLocation} stations={stations} />
-
-        <AnimatedMarker position={userLocation} icon={userIcon}>
-          <Popup>
-            <div className="p-1 font-bold">You are here!</div>
-          </Popup>
-        </AnimatedMarker>
-
-        {stations.map((station) => (
-          <AnimatedMarker key={station.id} position={[station.lat, station.lng]} icon={stationIcon}>
-            <Popup closeButton={false}>
-              <div className="bg-card/70 backdrop-blur-sm rounded-lg p-3 text-foreground border-none w-52">
-                <h3 className="font-bold font-headline text-primary">{station.name}</h3>
-                <p className="text-xs text-muted-foreground">{station.address}</p>
-                <div className="flex items-center gap-2 my-2 text-sm">
-                  <BatteryCharging className="w-4 h-4 text-primary" />
-                  <span className="font-semibold">{Math.floor(Math.random() * 5) + 1} / 5 Slots Available</span>
-                </div>
-                <Button size="sm" className="w-full mt-2" onClick={() => handleBookSlot(station)}>
-                  Book Slot
-                </Button>
-              </div>
-            </Popup>
-          </AnimatedMarker>
-        ))}
-      </MapContainer>
-
+      <div ref={mapContainerRef} className="h-full w-full rounded-lg" />
+      
       {/* Booking Modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="bg-background/80 backdrop-blur-lg border-accent/30 text-foreground">
@@ -182,7 +178,15 @@ export default function MapInner() {
         .custom-marker-icon .relative svg {
           filter: drop-shadow(0 0 5px currentColor);
         }
+        .leaflet-popup-content #book-slot-1,
+        .leaflet-popup-content #book-slot-2,
+        .leaflet-popup-content #book-slot-3,
+        .leaflet-popup-content #book-slot-4 {
+            background-color: hsl(var(--primary));
+            color: hsl(var(--primary-foreground));
+        }
       `}</style>
     </>
   );
-};
+
+    
