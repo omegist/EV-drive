@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { User, Car, Hash } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { useEffect } from "react";
 
 const profileSchema = z.object({
   carName: z.string().min(1, "Car name is required."),
@@ -21,15 +22,32 @@ export default function ProfilePage() {
   const form = useForm<z.infer<typeof profileSchema>>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      carName: "My EV",
-      modelName: "Tesla Model 3",
-      numberPlate: "ELDRV 01",
+      carName: "",
+      modelName: "",
+      numberPlate: "",
     },
   });
 
+  useEffect(() => {
+    // Load saved data from local storage on component mount
+    const savedCarName = localStorage.getItem("carName") || "My EV";
+    const savedModelName = localStorage.getItem("modelName") || "Tesla Model 3";
+    const savedNumberPlate = localStorage.getItem("numberPlate") || "ELDRV 01";
+    
+    form.reset({
+      carName: savedCarName,
+      modelName: savedModelName,
+      numberPlate: savedNumberPlate,
+    });
+  }, [form]);
+
+
   function onSubmit(values: z.infer<typeof profileSchema>) {
-    // Here you would typically save the data to a backend (e.g., Firestore)
-    console.log(values);
+    // Save the data to local storage
+    localStorage.setItem("carName", values.carName);
+    localStorage.setItem("modelName", values.modelName);
+    localStorage.setItem("numberPlate", values.numberPlate);
+    
     toast({
       title: "Profile Saved!",
       description: "Your vehicle details have been updated.",

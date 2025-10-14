@@ -25,46 +25,20 @@ export default function TripPlannerPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [tripPlan, setTripPlan] = useState<AiTripPlannerOutput | null>(null);
 
-  const startInputRef = useRef<HTMLInputElement>(null);
-  const destinationInputRef = useRef<HTMLInputElement>(null);
-
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       start: "",
       destination: "",
-      // This would be fetched from the user's profile
-      vehicleModel: "Tesla Model 3",
+      vehicleModel: "Tesla Model 3", // Default value
     },
   });
-
+  
   useEffect(() => {
-    const initAutocomplete = () => {
-      if (window.google && startInputRef.current && destinationInputRef.current) {
-        const options = {
-            types: ['(cities)'],
-            componentRestrictions: { country: "us" }
-        };
-
-        const startAutocomplete = new window.google.maps.places.Autocomplete(startInputRef.current, options);
-        startAutocomplete.addListener('place_changed', () => {
-          const place = startAutocomplete.getPlace();
-          form.setValue("start", place.formatted_address || place.name || "");
-        });
-
-        const destinationAutocomplete = new window.google.maps.places.Autocomplete(destinationInputRef.current, options);
-        destinationAutocomplete.addListener('place_changed', () => {
-          const place = destinationAutocomplete.getPlace();
-          form.setValue("destination", place.formatted_address || place.name || "");
-        });
-      }
-    };
-    
-    // Check if google maps is available
-    if (typeof window.google !== 'undefined' && typeof window.google.maps !== 'undefined') {
-      initAutocomplete();
-    } else {
-        console.warn("Google Maps script not loaded. Autocomplete will be disabled.");
+    // Load saved data from local storage on component mount
+    const savedModelName = localStorage.getItem("modelName");
+    if (savedModelName) {
+      form.setValue("vehicleModel", savedModelName);
     }
   }, [form]);
 
@@ -113,7 +87,7 @@ export default function TripPlannerPage() {
                     <FormItem>
                       <FormLabel>Starting Point</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Los Angeles, CA" {...field} ref={startInputRef} />
+                        <Input placeholder="e.g., Los Angeles, CA" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -126,7 +100,7 @@ export default function TripPlannerPage() {
                     <FormItem>
                       <FormLabel>Destination</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., San Francisco, CA" {...field} ref={destinationInputRef} />
+                        <Input placeholder="e.g., San Francisco, CA" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
