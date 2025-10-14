@@ -28,6 +28,7 @@ const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/trip-planner", icon: CarFront, label: "AI Trip Planner" },
   { href: "/stations", icon: MapPin, label: "Nearby Stations" },
+  { href: "/map", icon: Map, label: "Live Map" },
   { href: "/booking", icon: CalendarClock, label: "Slot Booking" },
   { href: "/wallet", icon: Wallet, label: "Wallet" },
 ];
