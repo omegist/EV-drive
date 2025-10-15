@@ -235,13 +235,21 @@ export default function MapInner({ filterNearby }: { filterNearby?: boolean }) {
       
       {filterNearby && (
         <>
-            <Button
-                size="icon"
-                className="absolute top-4 right-4 z-[401] rounded-full w-12 h-12 bg-accent text-accent-foreground shadow-lg"
-                onClick={() => setIsListOpen(!isListOpen)}
+            <motion.div
+              className="absolute top-4 right-4 z-[401]"
+              animate={{
+                scale: [1, 1.2, 1, 1.2, 1],
+                transition: { duration: 2, repeat: 2, ease: "easeInOut", delay: 1 }
+              }}
             >
-                <List />
-            </Button>
+              <Button
+                  size="icon"
+                  className="rounded-full w-12 h-12 bg-accent text-accent-foreground shadow-lg"
+                  onClick={() => setIsListOpen(!isListOpen)}
+              >
+                  <List />
+              </Button>
+            </motion.div>
             <AnimatePresence>
                 {isListOpen && (
                     <motion.div
@@ -328,5 +336,3 @@ export default function MapInner({ filterNearby }: { filterNearby?: boolean }) {
     </div>
   );
 }
-
-    
