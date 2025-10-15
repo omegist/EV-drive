@@ -26,7 +26,8 @@ const featureCards = [
     icon: MapPin,
     href: "/stations",
     color: "text-blue-400",
-    shadow: "shadow-blue-400/20"
+    shadow: "shadow-blue-400/20",
+    gradient: "from-blue-500/10 to-card"
   },
   {
     title: "plan_your_route",
@@ -34,7 +35,8 @@ const featureCards = [
     icon: CarFront,
     href: "/trip-planner",
     color: "text-green-400",
-    shadow: "shadow-green-400/20"
+    shadow: "shadow-green-400/20",
+    gradient: "from-green-500/10 to-card"
   },
     {
     title: "fast_charging",
@@ -42,7 +44,8 @@ const featureCards = [
     icon: Zap,
     href: "/booking",
     color: "text-yellow-400",
-    shadow: "shadow-yellow-400/20"
+    shadow: "shadow-yellow-400/20",
+    gradient: "from-yellow-500/10 to-card"
   },
   {
     title: "track_usage",
@@ -50,7 +53,8 @@ const featureCards = [
     icon: BarChart,
     href: "/dashboard",
     color: "text-purple-400",
-    shadow: "shadow-purple-400/20"
+    shadow: "shadow-purple-400/20",
+    gradient: "from-purple-500/10 to-card"
   }
 ];
 
@@ -128,12 +132,13 @@ export default function DashboardPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.8 + index * 0.1 }}
+                whileHover={{ y: -10, scale: 1.05 }}
               >
-              <Card className={`bg-card/50 backdrop-blur-sm border-border/20 text-left h-full flex flex-col transition-all hover:border-primary/50 hover:shadow-lg ${card.shadow}`}>
+              <Card className={`bg-gradient-to-br ${card.gradient} bg-card/50 backdrop-blur-sm border-border/20 text-left h-full flex flex-col transition-all hover:border-primary/50 hover:shadow-2xl ${card.shadow}`}>
                   <CardHeader className="flex-row items-center gap-4 space-y-0">
-                    <div className={`p-3 rounded-lg bg-primary/10 ${card.color}`}>
-                        <card.icon className="w-8 h-8" />
-                    </div>
+                    <motion.div whileHover={{rotate: [0, 15, -15, 0], scale: 1.2}} transition={{duration: 0.4}} className={`p-3 rounded-lg bg-primary/10 ${card.color}`}>
+                        <card.icon className="w-8 h-8" style={{ filter: `drop-shadow(0 0 8px currentColor)` }} />
+                    </motion.div>
                     <CardTitle className="font-headline text-lg">{t(card.title)}</CardTitle>
                   </CardHeader>
                   <CardContent className="flex-grow">
