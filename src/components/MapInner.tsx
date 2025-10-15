@@ -7,11 +7,12 @@ import L from 'leaflet';
 import { motion } from 'framer-motion';
 import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './ui/dialog';
-import { BatteryCharging, MapPin, Loader } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { BatteryCharging, MapPin, Loader, List } from 'lucide-react';
 import { useTranslation } from '@/context/translation-context';
 
 // Indian EV Charging Station data
-const stations = [
+const allStations = [
   // North India
   { id: 1, name: 'ChargeGrid Hub Delhi', address: 'Connaught Place, New Delhi, Delhi', lat: 28.6324, lng: 77.2167 },
   { id: 2, name: 'Statiq EV Charging', address: 'Sector 18, Noida, Uttar Pradesh', lat: 28.5706, lng: 77.3261 },
@@ -102,12 +103,27 @@ const createMarkerIcon = (color = 'green', glowColor = 'lime') => {
 const stationIcon = createMarkerIcon('#7CFC00', 'rgba(124, 252, 0, 0.7)');
 const userIcon = createMarkerIcon('#1E90FF', 'rgba(30, 144, 255, 0.7)');
 
+// Haversine formula to calculate distance between two lat-lng points
+const getDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+  const R = 6371; // Radius of the earth in km
+  const dLat = (lat2 - lat1) * (Math.PI / 180);
+  const dLon = (lon2 - lon1) * (Math.PI / 180);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const d = R * c; // Distance in km
+  return d;
+};
 
-export default function MapInner() {
+
+export default function MapInner({ filterNearby }: { filterNearby?: boolean }) {
   const { t } = useTranslation();
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [selectedStation, setSelectedStation] = useState<any | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isListOpen, setIsListOpen] = useState(false);
   const mapRef = useRef<L.Map | null>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
 
@@ -123,8 +139,23 @@ export default function MapInner() {
     );
   }, []);
 
+  const stations = useMemo(() => {
+    if (filterNearby && userLocation) {
+        return allStations.filter(station => {
+            const distance = getDistance(userLocation[0], userLocation[1], station.lat, station.lng);
+            return distance <= 100;
+        });
+    }
+    return allStations;
+  }, [userLocation, filterNearby]);
+
+
   useEffect(() => {
-    if (mapContainerRef.current && userLocation && !mapRef.current) {
+    if (mapContainerRef.current && userLocation) {
+      if (mapRef.current) {
+        mapRef.current.remove();
+      }
+      
       const map = L.map(mapContainerRef.current).setView(userLocation, 13);
       mapRef.current = map;
 
@@ -166,20 +197,19 @@ export default function MapInner() {
         });
       });
       
-      const allPoints: L.LatLngExpression[] = [...stations.map(s => [s.lat, s.lng] as L.LatLngExpression), userLocation];
-      const bounds = L.latLngBounds(allPoints);
-      if (bounds.isValid()) {
-         map.fitBounds(bounds, { padding: [50, 50] });
+      let allPoints: L.LatLngExpression[] = stations.map(s => [s.lat, s.lng] as L.LatLngExpression);
+      if (userLocation[0] !== 20.5937) {
+        allPoints.push(userLocation);
+      }
+
+      if (allPoints.length > 0) {
+        const bounds = L.latLngBounds(allPoints);
+        if (bounds.isValid()) {
+           map.fitBounds(bounds, { padding: [50, 50] });
+        }
       }
     }
-
-    return () => {
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-      }
-    };
-  }, [userLocation, t]);
+  }, [userLocation, t, stations]);
 
   const handleBookSlot = (station: any) => {
     setSelectedStation(station);
@@ -200,9 +230,55 @@ export default function MapInner() {
   }
 
   return (
-    <>
+    <div className="h-full w-full relative">
       <div ref={mapContainerRef} className="h-full w-full rounded-lg" />
       
+      {filterNearby && (
+        <>
+            <Button
+                size="icon"
+                className="absolute top-4 right-4 z-[401] rounded-full w-12 h-12 bg-accent text-accent-foreground shadow-lg"
+                onClick={() => setIsListOpen(!isListOpen)}
+            >
+                <List />
+            </Button>
+            <AnimatePresence>
+                {isListOpen && (
+                    <motion.div
+                        initial={{ opacity: 0, x: 100 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: 100 }}
+                        className="absolute top-0 right-0 z-[400] h-full w-full max-w-sm"
+                    >
+                    <Card className="h-full bg-background/90 backdrop-blur-lg border-l-2 border-primary/20 rounded-l-none">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 font-headline text-primary">
+                                <MapPin /> {t('nearby_stations')}
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="h-[calc(100%-4rem)] overflow-y-auto">
+                            <div className="space-y-4">
+                                {stations.map(station => (
+                                    <div key={station.id} className="p-3 rounded-lg bg-card/50">
+                                        <h3 className="font-bold">{station.name}</h3>
+                                        <p className="text-sm text-muted-foreground">{station.address}</p>
+                                         <p className="text-xs text-primary font-semibold mt-1">
+                                            {getDistance(userLocation[0], userLocation[1], station.lat, station.lng).toFixed(2)} km away
+                                        </p>
+                                    </div>
+                                ))}
+                                {stations.length === 0 && (
+                                    <p className="text-muted-foreground text-center py-8">{t('no_stations_within_100km')}</p>
+                                )}
+                            </div>
+                        </CardContent>
+                    </Card>
+                     </motion.div>
+                )}
+            </AnimatePresence>
+        </>
+      )}
+
       {/* Booking Modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="bg-background/80 backdrop-blur-lg border-accent/30 text-foreground">
@@ -249,6 +325,6 @@ export default function MapInner() {
             color: hsl(var(--primary-foreground));
         }
       `}</style>
-    </>
+    </div>
   );
 }

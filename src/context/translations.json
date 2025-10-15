@@ -73,7 +73,8 @@
     "my_wallet": "My Wallet",
     "manage_your_balance": "Manage your balance, payments, and loyalty points.",
     "wallet_features_powering_up": "Wallet features are powering up.",
-    "soon_you_will_see_balance": "Soon you'll see your balance and transactions here."
+    "soon_you_will_see_balance": "Soon you'll see your balance and transactions here.",
+    "no_stations_within_100km": "No stations found within a 100km radius."
   },
   "hi": {
     "power_your": "अपनी",
@@ -148,6 +149,7 @@
     "my_wallet": "मेरा बटुआ",
     "manage_your_balance": "अपनी शेष राशि, भुगतान और लॉयल्टी अंक प्रबंधित करें।",
     "wallet_features_powering_up": "वॉलेट सुविधाएँ चालू हो रही हैं।",
-    "soon_you_will_see_balance": "जल्द ही आप अपनी शेष राशि और लेनदेन यहाँ देखेंगे।"
+    "soon_you_will_see_balance": "जल्द ही आप अपनी शेष राशि और लेनदेन यहाँ देखेंगे।",
+    "no_stations_within_100km": "100 किमी के दायरे में कोई स्टेशन नहीं मिला।"
   }
 }

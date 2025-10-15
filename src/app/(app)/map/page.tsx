@@ -25,7 +25,7 @@ const EVMap = dynamic(() => import('@/components/EVMap'), {
 export default function MapPage() {
   return (
     <div className="h-[calc(100vh-5rem)] w-full">
-      <EVMap />
+      <EVMap filterNearby={false} />
     </div>
   );
 }
