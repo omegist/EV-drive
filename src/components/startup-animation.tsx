@@ -58,16 +58,17 @@ const gridVariants = {
 
 const carVariants = {
   animate: (i: number) => ({
-    x: [0, 50, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000, 1050, 1100, 1150, 1200, 1250, 1300, 1350, 1400, 1450, 1500, 1550, 1600, 1650, 1700, 1750, 1800, 1850, 1900, 1950, 2000],
-    y: [0, 20, -10, 30, 0, -20, 10, 0, 30, -10, 20, 0, -30, 10, 0, -20, 0, 10, 30, -10, 0, 20, 0, -30, 10, 0, -10, 20, 0, -20, 30, 0, -10, 10, 0, -30, 20, 0, -20, 10],
+    x: i % 2 === 0 ? ['-10vw', '110vw'] : ['110vw', '-10vw'], // Move across the screen
+    y: [`${10 + Math.random() * 80}vh`, `${10 + Math.random() * 80}vh`], // Move horizontally
     transition: {
-      x: { duration: 20, repeat: Infinity, ease: "linear" },
-      y: { duration: 2.5, repeat: Infinity, ease: "easeInOut", delay: i * 0.5 },
+      x: { duration: 15 + Math.random() * 10, repeat: Infinity, ease: "linear", delay: i * 2 },
+      y: { duration: 5, repeat: Infinity, ease: "easeInOut", yoyo: Infinity },
       opacity: { duration: 0.5, delay: i * 0.2 },
     },
   }),
-  initial: { opacity: 0 }
+  initial: { opacity: 0, x: '-10vw' }
 };
+
 
 const evPoints = [
   { x: "15%", y: "20%" },
@@ -120,17 +121,17 @@ export default function StartupAnimation({ onAnimationComplete }: { onAnimationC
             
             {/* EV Cars */}
             <AnimatePresence>
-              {[...Array(3)].map((_, i) => (
+              {[...Array(5)].map((_, i) => (
                 <motion.div
                   key={i}
                   className="absolute"
-                  style={{ top: `${20 + i * 30}%`, left: "-5%" }}
+                  style={{ top: `${15 + i * 15}%` }}
                   custom={i}
                   variants={carVariants}
                   initial="initial"
                   animate="animate"
                 >
-                  <Car className="w-6 h-6 text-accent" style={{ filter: "drop-shadow(0 0 4px hsl(var(--accent)))" }}/>
+                  <Car className="w-6 h-6 text-accent" style={{ transform: `rotate(${i % 2 === 0 ? 0 : 180}deg)`, filter: "drop-shadow(0 0 4px hsl(var(--accent)))" }}/>
                 </motion.div>
               ))}
             </AnimatePresence>
