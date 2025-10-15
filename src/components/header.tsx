@@ -27,7 +27,6 @@ export default function Header() {
           variant="ghost"
           size="icon"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
-          className="md:hidden"
         >
           {isMenuOpen ? <X /> : <Menu />}
           <span className="sr-only">Toggle menu</span>
@@ -36,10 +35,6 @@ export default function Header() {
             <Zap className="h-6 w-6 text-primary [filter:drop-shadow(0_0_8px_hsl(var(--primary)))]" />
             <h1 className="font-headline text-xl font-bold">EV Portal</h1>
         </Link>
-      </div>
-
-      <div className="hidden md:block">
-        <SidebarNav />
       </div>
 
       <div className="flex items-center gap-4">
@@ -68,13 +63,26 @@ export default function Header() {
       <AnimatePresence>
         {isMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="absolute top-full left-0 w-full bg-background/95 backdrop-blur-sm shadow-lg md:hidden"
+            initial={{ opacity: 0, x: "-100%" }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: "-100%" }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="absolute top-0 left-0 h-screen w-full max-w-xs bg-background/95 backdrop-blur-sm shadow-lg"
           >
-            <div className="p-4" onClick={() => setIsMenuOpen(false)}>
-                <SidebarNav />
+            <div className="flex h-full flex-col p-4">
+              <div className="flex items-center justify-between border-b pb-4">
+                 <Link href="/dashboard" className="flex items-center gap-2" onClick={() => setIsMenuOpen(false)}>
+                    <Zap className="h-6 w-6 text-primary [filter:drop-shadow(0_0_8px_hsl(var(--primary)))]" />
+                    <h1 className="font-headline text-xl font-bold">EV Portal</h1>
+                </Link>
+                <Button variant="ghost" size="icon" onClick={() => setIsMenuOpen(false)}>
+                    <X />
+                    <span className="sr-only">Close menu</span>
+                </Button>
+              </div>
+                <div className="mt-8" onClick={() => setIsMenuOpen(false)}>
+                    <SidebarNav />
+                </div>
             </div>
           </motion.div>
         )}

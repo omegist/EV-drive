@@ -31,7 +31,7 @@ export default function SidebarNav() {
   const { t } = useTranslation();
 
   return (
-    <nav className="flex flex-col md:flex-row gap-2 md:gap-4 lg:gap-6">
+    <nav className="flex flex-col gap-2">
       {navItems.map((item) => {
         const isActive = pathname === item.href;
         return (
@@ -39,13 +39,12 @@ export default function SidebarNav() {
             key={item.href}
             href={item.href}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary",
-              "md:flex-col md:gap-1 md:h-auto md:p-2 md:bg-transparent",
-              isActive && "text-primary bg-primary/10 md:bg-transparent",
+              "flex items-center gap-3 rounded-lg px-3 py-3 text-lg font-medium text-muted-foreground transition-all hover:text-primary hover:bg-primary/5",
+              isActive && "text-primary bg-primary/10",
             )}
           >
-            <item.icon className="h-5 w-5" />
-            <span className="text-base md:text-sm">{t(item.label)}</span>
+            <item.icon className="h-6 w-6" />
+            <span>{t(item.label)}</span>
           </Link>
         );
       })}
