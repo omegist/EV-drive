@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { User, Car, Hash } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useEffect } from "react";
+import { useTranslation } from "@/context/translation-context";
 
 const profileSchema = z.object({
   carName: z.string().min(1, "Car name is required."),
@@ -19,6 +20,7 @@ const profileSchema = z.object({
 });
 
 export default function ProfilePage() {
+  const { t } = useTranslation();
   const form = useForm<z.infer<typeof profileSchema>>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
@@ -49,25 +51,25 @@ export default function ProfilePage() {
     localStorage.setItem("numberPlate", values.numberPlate);
     
     toast({
-      title: "Profile Saved!",
-      description: "Your vehicle details have been updated.",
+      title: t('profile_saved'),
+      description: t('your_vehicle_details_have_been_updated'),
     });
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 p-4 md:p-8">
       <div>
         <h1 className="text-3xl font-headline font-bold flex items-center gap-2">
           <User className="w-8 h-8 text-primary" />
-          My Profile
+          {t('my_profile')}
         </h1>
-        <p className="text-muted-foreground">Manage your vehicle and personal details.</p>
+        <p className="text-muted-foreground">{t('manage_your_vehicle_and_personal_details')}</p>
       </div>
 
       <Card className="bg-card/50 backdrop-blur-sm max-w-2xl mx-auto">
         <CardHeader>
-          <CardTitle>Vehicle Details</CardTitle>
-          <CardDescription>Keep your car information up to date for a personalized experience.</CardDescription>
+          <CardTitle>{t('vehicle_details')}</CardTitle>
+          <CardDescription>{t('keep_your_car_information_up_to_date')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -77,7 +79,7 @@ export default function ProfilePage() {
                 name="carName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex items-center gap-2"><Car className="w-4 h-4"/>Car Name</FormLabel>
+                    <FormLabel className="flex items-center gap-2"><Car className="w-4 h-4"/>{t('car_name')}</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g., My Speedy EV" {...field} />
                     </FormControl>
@@ -90,7 +92,7 @@ export default function ProfilePage() {
                 name="modelName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex items-center gap-2"><Car className="w-4 h-4" />Vehicle Model</FormLabel>
+                    <FormLabel className="flex items-center gap-2"><Car className="w-4 h-4" />{t('vehicle_model')}</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g., Tesla Model Y" {...field} />
                     </FormControl>
@@ -103,7 +105,7 @@ export default function ProfilePage() {
                 name="numberPlate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex items-center gap-2"><Hash className="w-4 h-4" />Number Plate</FormLabel>
+                    <FormLabel className="flex items-center gap-2"><Hash className="w-4 h-4" />{t('number_plate')}</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g., EV-12345" {...field} />
                     </FormControl>
@@ -112,7 +114,7 @@ export default function ProfilePage() {
                 )}
               />
               <Button type="submit" className="w-full">
-                Save Changes
+                {t('save_changes')}
               </Button>
             </form>
           </Form>

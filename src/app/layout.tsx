@@ -4,6 +4,7 @@ import { Inter, Space_Grotesk, Source_Code_Pro } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
+import { TranslationProvider } from '@/context/translation-context';
 
 const fontBody = Inter({
   subsets: ['latin'],
@@ -46,8 +47,10 @@ export default function RootLayout({
         fontHeadline.variable,
         fontCode.variable
       )}>
-        {children}
-        <Toaster />
+        <TranslationProvider>
+            {children}
+            <Toaster />
+        </TranslationProvider>
       </body>
     </html>
   );

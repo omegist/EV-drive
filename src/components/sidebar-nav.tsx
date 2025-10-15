@@ -9,103 +9,46 @@ import {
   LayoutDashboard,
   MapPin,
   CalendarClock,
-  MessageCircle,
   Wallet,
   User,
-  Zap,
   Map as MapIcon,
 } from "lucide-react";
-
-import {
-  SidebarHeader,
-  SidebarContent,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-} from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/context/translation-context";
 
 const navItems = [
-  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { href: "/trip-planner", icon: CarFront, label: "AI Trip Planner" },
-  { href: "/stations", icon: MapPin, label: "Nearby Stations" },
-  { href: "/map", icon: MapIcon, label: "Live Map" },
-  { href: "/booking", icon: CalendarClock, label: "Slot Booking" },
-  { href: "/wallet", icon: Wallet, label: "Wallet" },
+  { href: "/dashboard", icon: LayoutDashboard, label: "home" },
+  { href: "/trip-planner", icon: CarFront, label: "ai_trip_planner" },
+  { href: "/stations", icon: MapPin, label: "nearby_stations" },
+  { href: "/map", icon: MapIcon, label: "live_map" },
+  { href: "/booking", icon: CalendarClock, label: "slot_booking" },
+  { href: "/wallet", icon: Wallet, label: "wallet" },
+  { href: "/profile", icon: User, label: "profile" },
 ];
-
-const bottomNavItems = [
-  { href: "/profile", icon: User, label: "Profile" },
-];
-
-const GlowingIcon = ({ icon: Icon, isActive }: { icon: React.ElementType, isActive: boolean }) => (
-  <Icon className={cn("transition-all", isActive && "text-primary [filter:drop-shadow(0_0_5px_hsl(var(--primary)))]")} />
-);
 
 export default function SidebarNav() {
   const pathname = usePathname();
+  const { t } = useTranslation();
 
   return (
-    <>
-      <SidebarHeader>
-        <div className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
-            <Zap className="h-8 w-8 text-primary [filter:drop-shadow(0_0_8px_hsl(var(--primary)))]" />
-            <span className="font-headline text-2xl font-bold group-data-[collapsible=icon]:hidden">
-                Electron Drive
-            </span>
-        </div>
-      </SidebarHeader>
-      <SidebarContent className="flex-1">
-        <SidebarMenu>
-          {navItems.map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <SidebarMenuItem key={item.href}>
-                <Link href={item.href} passHref>
-                  <SidebarMenuButton
-                    isActive={isActive}
-                    tooltip={{ children: item.label, side: "right" }}
-                    className={cn(isActive && "bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary")}
-                  >
-                    <GlowingIcon icon={item.icon} isActive={isActive} />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </Link>
-              </SidebarMenuItem>
-            );
-          })}
-        </SidebarMenu>
-      </SidebarContent>
-      <SidebarContent className="mt-auto flex-none">
-        <SidebarMenu>
-           <SidebarMenuItem>
-                <SidebarMenuButton
-                    tooltip={{ children: "AI Assistant", side: "right" }}
-                    className="text-accent hover:bg-accent/20 hover:text-accent"
-                >
-                    <MessageCircle className="text-accent [filter:drop-shadow(0_0_5px_hsl(var(--accent)))]" />
-                    <span>AI Assistant</span>
-                </SidebarMenuButton>
-            </SidebarMenuItem>
-          {bottomNavItems.map((item) => {
-            const isActive = pathname.startsWith(item.href);
-            return (
-              <SidebarMenuItem key={item.href}>
-                <Link href={item.href} passHref>
-                  <SidebarMenuButton
-                    isActive={isActive}
-                    tooltip={{ children: item.label, side: "right" }}
-                    className={cn(isActive && "bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary")}
-                  >
-                    <GlowingIcon icon={item.icon} isActive={isActive} />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </Link>
-              </SidebarMenuItem>
-            );
-          })}
-        </SidebarMenu>
-      </SidebarContent>
-    </>
+    <nav className="flex flex-col md:flex-row gap-2 md:gap-4 lg:gap-6">
+      {navItems.map((item) => {
+        const isActive = pathname === item.href;
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary",
+              "md:flex-col md:gap-1 md:h-auto md:p-2 md:bg-transparent",
+              isActive && "text-primary bg-primary/10 md:bg-transparent",
+            )}
+          >
+            <item.icon className="h-5 w-5" />
+            <span className="text-base md:text-sm">{t(item.label)}</span>
+          </Link>
+        );
+      })}
+    </nav>
   );
 }

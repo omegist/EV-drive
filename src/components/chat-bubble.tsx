@@ -1,15 +1,18 @@
+
 "use client";
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { MessageCircle, Send, X } from "lucide-react";
+import { MessageCircle, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { Avatar, AvatarFallback } from "./ui/avatar";
+import { useTranslation } from "@/context/translation-context";
 
 export default function ChatBubble() {
   const [isOpen, setIsOpen] = useState(false);
+  const { t } = useTranslation();
 
   return (
     <>
@@ -23,7 +26,7 @@ export default function ChatBubble() {
           size="icon"
           className="rounded-full w-16 h-16 bg-accent text-accent-foreground shadow-lg shadow-accent/40 transition-all hover:bg-accent/90 hover:shadow-accent/60"
           onClick={() => setIsOpen(true)}
-          aria-label="Open AI Assistant"
+          aria-label={t('open_ai_assistant')}
         >
           <MessageCircle className="w-8 h-8" />
         </Button>
@@ -34,10 +37,10 @@ export default function ChatBubble() {
           <SheetHeader>
             <SheetTitle className="font-headline text-2xl flex items-center gap-2 text-accent [text-shadow:0_0_8px_hsl(var(--accent)/0.5)]">
               <MessageCircle className="w-6 h-6" />
-              AI Assistant
+              {t('ai_assistant')}
             </SheetTitle>
             <SheetDescription>
-              Your personal guide to the world of EV. Ask me anything!
+              {t('your_personal_guide_to_the_world_of_ev')}
             </SheetDescription>
           </SheetHeader>
           <div className="flex-1 overflow-y-auto p-4 my-4 space-y-4 rounded-lg bg-black/20">
@@ -47,15 +50,15 @@ export default function ChatBubble() {
                 <AvatarFallback>AI</AvatarFallback>
               </Avatar>
               <div className="bg-accent/20 p-3 rounded-lg rounded-tl-none max-w-[80%]">
-                <p className="text-sm">Hello! How can I help you navigate your journey today?</p>
+                <p className="text-sm">{t('hello_how_can_i_help')}</p>
               </div>
             </div>
              <div className="flex items-start gap-3 justify-end">
               <div className="bg-primary/20 p-3 rounded-lg rounded-tr-none max-w-[80%]">
-                <p className="text-sm">I want to plan a trip from LA to San Francisco.</p>
+                <p className="text-sm">{t('i_want_to_plan_a_trip')}</p>
               </div>
                <Avatar className="w-8 h-8 border-2 border-primary">
-                <AvatarFallback>ME</AvatarFallback>
+                <AvatarFallback>{t('me')}</AvatarFallback>
               </Avatar>
             </div>
           </div>
@@ -63,12 +66,12 @@ export default function ChatBubble() {
             <form className="flex items-center gap-2">
               <Input
                 type="text"
-                placeholder="Ask about routes, stations..."
+                placeholder={t('ask_about_routes')}
                 className="flex-1 bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
               />
               <Button type="submit" size="icon" className="bg-accent hover:bg-accent/90">
                 <Send className="h-4 w-4" />
-                <span className="sr-only">Send</span>
+                <span className="sr-only">{t('send')}</span>
               </Button>
             </form>
           </div>

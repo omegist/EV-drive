@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './ui/dialog';
 import { BatteryCharging, MapPin, Loader } from 'lucide-react';
+import { useTranslation } from '@/context/translation-context';
 
 // Indian EV Charging Station data
 const stations = [
@@ -20,22 +21,22 @@ const stations = [
   { id: 18, name: 'EESL Charging Station', address: 'The Mall, Shimla, Himachal Pradesh', lat: 31.1048, lng: 77.1734 },
   { id: 19, name: 'Charge My EV', address: 'Gandhi Nagar, Jammu, Jammu and Kashmir', lat: 32.7036, lng: 74.8721 },
   { id: 20, name: 'Tata Power EZ Charge', address: 'Rajpur Road, Dehradun, Uttarakhand', lat: 30.3165, lng: 78.0322 },
-  { id: 21, name: 'Statiq Charging', address: 'Mall Road, Amritsar, Punjab', lat: 31.6340, lng: 74.8723 },
-  { id: 33, name: 'E-Fill Electric', address: 'Lucknow, Uttar Pradesh', lat: 26.8467, lng: 80.9462 },
-  { id: 34, name: 'PlugNGo', address: 'Faridabad, Haryana', lat: 28.4089, lng: 77.3178 },
-  { id: 35, name: 'Ather Grid', address: 'Leh, Ladakh', lat: 34.1650, lng: 77.5771 },
+  { id: 21, 'name': 'Statiq Charging', 'address': 'Mall Road, Amritsar, Punjab', 'lat': 31.6340, 'lng': 74.8723 },
+  { id: 33, 'name': 'E-Fill Electric', 'address': 'Lucknow, Uttar Pradesh', 'lat': 26.8467, 'lng': 80.9462 },
+  { id: 34, 'name': 'PlugNGo', 'address': 'Faridabad, Haryana', 'lat': 28.4089, 'lng': 77.3178 },
+  { id: 35, 'name': 'Ather Grid', 'address': 'Leh, Ladakh', 'lat': 34.1650, 'lng': 77.5771 },
 
   // West India
   { id: 6, name: 'Magenta ChargeGrid', address: 'Bandra Kurla Complex, Mumbai, Maharashtra', lat: 19.0689, lng: 72.8693 },
   { id: 7, name: 'Ather Grid Pune', address: 'Koregaon Park, Pune, Maharashtra', lat: 18.5362, lng: 73.8938 },
   { id: 8, name: 'Adani EV Charging', address: 'SG Highway, Ahmedabad, Gujarat', lat: 23.0380, lng: 72.5083 },
-  { id: 22, name: 'Goan Chargers', address: 'Panjim, Goa', lat: 15.4909, lng: 73.8278 },
-  { id: 36, name: 'Tata Power', address: 'Nagpur, Maharashtra', lat: 21.1458, lng: 79.0882 },
-  { id: 37, name: 'ChargeZone', address: 'Surat, Gujarat', lat: 21.1702, lng: 72.8311 },
-  { id: 38, name: 'Kazoom EV', address: 'Navi Mumbai, Maharashtra', lat: 19.0330, lng: 73.0297 },
-  { id: 39, name: 'Volttic', address: 'Gandhinagar, Gujarat', lat: 23.2156, lng: 72.6369 },
-  { id: 61, name: 'Relux Electric', address: 'Daman, Daman and Diu', lat: 20.4283, lng: 72.8732 },
-  { id: 62, name: 'Statiq Charging', address: 'Silvassa, Dadra and Nagar Haveli', lat: 20.2764, lng: 73.0083 },
+  { id: 22, 'name': 'Goan Chargers', 'address': 'Panjim, Goa', 'lat': 15.4909, 'lng': 73.8278 },
+  { id: 36, 'name': 'Tata Power', 'address': 'Nagpur, Maharashtra', 'lat': 21.1458, 'lng': 79.0882 },
+  { id: 37, 'name': 'ChargeZone', 'address': 'Surat, Gujarat', 'lat': 21.1702, 'lng': 72.8311 },
+  { id: 38, 'name': 'Kazoom EV', 'address': 'Navi Mumbai, Maharashtra', 'lat': 19.0330, 'lng': 73.0297 },
+  { id: 39, 'name': 'Volttic', 'address': 'Gandhinagar, Gujarat', 'lat': 23.2156, 'lng': 72.6369 },
+  { id: 61, 'name': 'Relux Electric', 'address': 'Daman, Daman and Diu', 'lat': 20.4283, 'lng': 72.8732 },
+  { id: 62, 'name': 'Statiq Charging', 'address': 'Silvassa, Dadra and Nagar Haveli', 'lat': 20.2764, 'lng': 73.0083 },
 
 
   // South India
@@ -43,39 +44,39 @@ const stations = [
   { id: 10, name: 'Zeon Charging', address: 'T. Nagar, Chennai, Tamil Nadu', lat: 13.0400, lng: 80.2435 },
   { id: 11, name: 'Fortum Charge & Drive', address: 'Hitech City, Hyderabad, Telangana', lat: 17.4486, lng: 78.3908 },
   { id: 12, name: 'Relux Electric', address: 'Kochi, Kerala', lat: 9.9312, lng: 76.2673 },
-  { id: 23, name: 'APEPDCL EV Station', address: 'MVP Colony, Visakhapatnam, Andhra Pradesh', lat: 17.7381, lng: 83.3323 },
-  { id: 40, name: 'Ather Grid', address: 'Mysuru, Karnataka', lat: 12.2958, lng: 76.6394 },
-  { id: 41, name: 'Tata Power', address: 'Coimbatore, Tamil Nadu', lat: 11.0168, lng: 76.9558 },
-  { id: 42, name: 'EVRE', address: 'Trivandrum, Kerala', lat: 8.5241, lng: 76.9366 },
-  { id: 43, name: 'ChargeGRID', address: 'Warangal, Telangana', lat: 17.9689, lng: 79.5941 },
-  { id: 44, name: 'Sun Mobility', address: 'Vijayawada, Andhra Pradesh', lat: 16.5062, lng: 80.6480 },
-  { id: 60, name: 'Ather Grid', address: 'Port Blair, Andaman and Nicobar Islands', lat: 11.6234, lng: 92.7265 },
-  { id: 63, name: 'KSEB Charging', address: 'Kavaratti, Lakshadweep', lat: 10.5667, lng: 72.6417 },
-  { id: 64, name: 'Puducherry EV', address: 'White Town, Puducherry', lat: 11.9338, lng: 79.8329 },
+  { id: 23, 'name': 'APEPDCL EV Station', 'address': 'MVP Colony, Visakhapatnam, Andhra Pradesh', 'lat': 17.7381, 'lng': 83.3323 },
+  { id: 40, 'name': 'Ather Grid', 'address': 'Mysuru, Karnataka', 'lat': 12.2958, 'lng': 76.6394 },
+  { id: 41, 'name': 'Tata Power', 'address': 'Coimbatore, Tamil Nadu', 'lat': 11.0168, 'lng': 76.9558 },
+  { id: 42, 'name': 'EVRE', 'address': 'Trivandrum, Kerala', 'lat': 8.5241, 'lng': 76.9366 },
+  { id: 43, 'name': 'ChargeGRID', 'address': 'Warangal, Telangana', 'lat': 17.9689, 'lng': 79.5941 },
+  { id: 44, 'name': 'Sun Mobility', 'address': 'Vijayawada, Andhra Pradesh', 'lat': 16.5062, 'lng': 80.6480 },
+  { id: 60, 'name': 'Ather Grid', 'address': 'Port Blair, Andaman and Nicobar Islands', 'lat': 11.6234, 'lng': 92.7265 },
+  { id: 63, 'name': 'KSEB Charging', 'address': 'Kavaratti, Lakshadweep', 'lat': 10.5667, 'lng': 72.6417 },
+  { id: 64, 'name': 'Puducherry EV', 'address': 'White Town, Puducherry', 'lat': 11.9338, 'lng': 79.8329 },
 
   // East India
   { id: 13, name: 'NKDA EV Charging', address: 'New Town, Kolkata, West Bengal', lat: 22.5786, lng: 88.4728 },
   { id: 14, name: 'Tata Power EZ Charge', address: 'Patia, Bhubaneswar, Odisha', lat: 20.3544, lng: 85.8189 },
   { id: 15, name: 'Charge Now', address: 'Dispur, Guwahati, Assam', lat: 26.1367, lng: 91.7929 },
-  { id: 24, name: 'Bihar EV Charge', address: 'Fraser Road, Patna, Bihar', lat: 25.6096, lng: 85.1393 },
-  { id: 25, name: 'JSEB EV Station', address: 'Ranchi, Jharkhand', lat: 23.3441, lng: 85.3096 },
-  { id: 26, name: 'Urja Arun', address: 'Itanagar, Arunachal Pradesh', lat: 27.0844, lng: 93.6053 },
-  { id: 27, name: 'PowerGrid EV', address: 'Imphal, Manipur', lat: 24.8170, lng: 93.9368 },
-  { id: 28, name: 'Meghalaya Power', address: 'Shillong, Meghalaya', lat: 25.5788, lng: 91.8933 },
-  { id: 29, name: 'Mizoram EV Grid', address: 'Aizawl, Mizoram', lat: 23.7271, lng: 92.7176 },
-  { id: 30, name: 'Naga Power', address: 'Kohima, Nagaland', lat: 25.6749, lng: 94.1100 },
-  { id: 31, name: 'TSECL EV', address: 'Agartala, Tripura', lat: 23.8315, lng: 91.2868 },
-  { id: 32, name: 'Sikkim Renewable', address: 'Gangtok, Sikkim', lat: 27.3389, lng: 88.6065 },
-  { id: 45, name: 'EV Plugs', address: 'Jamshedpur, Jharkhand', lat: 22.8046, lng: 86.2029 },
-  { id: 46, name: 'Ather Grid', address: 'Howrah, West Bengal', lat: 22.5958, lng: 88.2636 },
-  { id: 47, name: 'Statiq', address: 'Cuttack, Odisha', lat: 20.4625, lng: 85.8830 },
+  { id: 24, 'name': 'Bihar EV Charge', 'address': 'Fraser Road, Patna, Bihar', 'lat': 25.6096, 'lng': 85.1393 },
+  { id: 25, 'name': 'JSEB EV Station', 'address': 'Ranchi, Jharkhand', 'lat': 23.3441, 'lng': 85.3096 },
+  { id: 26, 'name': 'Urja Arun', 'address': 'Itanagar, Arunachal Pradesh', 'lat': 27.0844, 'lng': 93.6053 },
+  { id: 27, 'name': 'PowerGrid EV', 'address': 'Imphal, Manipur', 'lat': 24.8170, 'lng': 93.9368 },
+  { id: 28, 'name': 'Meghalaya Power', 'address': 'Shillong, Meghalaya', 'lat': 25.5788, 'lng': 91.8933 },
+  { id: 29, 'name': 'Mizoram EV Grid', 'address': 'Aizawl, Mizoram', 'lat': 23.7271, 'lng': 92.7176 },
+  { id: 30, 'name': 'Naga Power', 'address': 'Kohima, Nagaland', 'lat': 25.6749, 'lng': 94.1100 },
+  { id: 31, 'name': 'TSECL EV', 'address': 'Agartala, Tripura', 'lat': 23.8315, 'lng': 91.2868 },
+  { id: 32, 'name': 'Sikkim Renewable', 'address': 'Gangtok, Sikkim', 'lat': 27.3389, 'lng': 88.6065 },
+  { id: 45, 'name': 'EV Plugs', 'address': 'Jamshedpur, Jharkhand', 'lat': 22.8046, 'lng': 86.2029 },
+  { id: 46, 'name': 'Ather Grid', 'address': 'Howrah, West Bengal', 'lat': 22.5958, 'lng': 88.2636 },
+  { id: 47, 'name': 'Statiq', 'address': 'Cuttack, Odisha', 'lat': 20.4625, 'lng': 85.8830 },
 
   // Central India
   { id: 16, name: 'MP Metro EV Charge', address: 'MP Nagar, Bhopal, Madhya Pradesh', lat: 23.2333, lng: 77.4333 },
   { id: 17, name: 'NREDCAP EV Station', address: 'Raipur, Chhattisgarh', lat: 21.2514, lng: 81.6296 },
-  { id: 48, name: 'EESL', address: 'Indore, Madhya Pradesh', lat: 22.7196, lng: 75.8577 },
-  { id: 49, name: 'Tata Power', address: 'Gwalior, Madhya Pradesh', lat: 26.2183, lng: 78.1828 },
-  { id: 50, name: 'ChargeZone', address: 'Bhilai, Chhattisgarh', lat: 21.2144, lng: 81.3385 }
+  { id: 48, 'name': 'EESL', 'address': 'Indore, Madhya Pradesh', 'lat': 22.7196, 'lng': 75.8577 },
+  { id: 49, 'name': 'Tata Power', 'address': 'Gwalior, Madhya Pradesh', 'lat': 26.2183, 'lng': 78.1828 },
+  { id: 50, 'name': 'ChargeZone', 'address': 'Bhilai, Chhattisgarh', 'lat': 21.2144, 'lng': 81.3385 }
 ];
 
 
@@ -103,6 +104,7 @@ const userIcon = createMarkerIcon('#1E90FF', 'rgba(30, 144, 255, 0.7)');
 
 
 export default function MapInner() {
+  const { t } = useTranslation();
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [selectedStation, setSelectedStation] = useState<any | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -134,7 +136,7 @@ export default function MapInner() {
       // Add user marker
       if (userLocation[0] !== 20.5937) { // Only add user marker if it's not the fallback
         L.marker(userLocation, { icon: userIcon }).addTo(map)
-          .bindPopup('<div class="p-1 font-bold">You are here!</div>');
+          .bindPopup(`<div class="p-1 font-bold">${t('you_are_here')}</div>`);
       }
 
       // Add station markers
@@ -146,10 +148,10 @@ export default function MapInner() {
             <h3 class="font-bold font-headline text-primary">${station.name}</h3>
             <p class="text-xs text-muted-foreground">${station.address}</p>
             <div class="flex items-center gap-2 my-2 text-sm">
-              <span class="font-semibold">${Math.floor(Math.random() * 5) + 1} / 5 Slots Available</span>
+              <span class="font-semibold">${Math.floor(Math.random() * 5) + 1} / 5 ${t('slots_available')}</span>
             </div>
             <button id="book-slot-${station.id}" class="w-full mt-2 bg-primary text-primary-foreground px-2 py-1 rounded-md text-sm">
-              Book Slot
+              ${t('book_slot')}
             </button>
           </div>
         `;
@@ -177,7 +179,7 @@ export default function MapInner() {
         mapRef.current = null;
       }
     };
-  }, [userLocation]);
+  }, [userLocation, t]);
 
   const handleBookSlot = (station: any) => {
     setSelectedStation(station);
@@ -191,7 +193,7 @@ export default function MapInner() {
         <div className="flex h-full w-full items-center justify-center bg-background">
             <div className="text-center text-muted-foreground">
                 <Loader className="mx-auto h-16 w-16 animate-spin text-primary" />
-                <p className="mt-4 font-headline text-lg">Getting Location...</p>
+                <p className="mt-4 font-headline text-lg">{t('getting_location')}</p>
             </div>
         </div>
      )
@@ -206,20 +208,20 @@ export default function MapInner() {
         <DialogContent className="bg-background/80 backdrop-blur-lg border-accent/30 text-foreground">
           <DialogHeader>
             <DialogTitle className="font-headline text-accent flex items-center gap-2">
-              <MapPin /> Confirm Booking
+              <MapPin /> {t('confirm_booking')}
             </DialogTitle>
             <DialogDescription>
-              You are about to book a charging slot at <span className="font-bold text-primary">{selectedStation?.name}</span>.
+              {t('you_are_about_to_book_a_charging_slot_at')} <span className="font-bold text-primary">{selectedStation?.name}</span>.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <p><span className="font-semibold">Address:</span> {selectedStation?.address}</p>
-            <p><span className="font-semibold">Available Slots:</span> {availableSlots}</p>
-            <p className="text-sm text-muted-foreground pt-4">This is a demo. Clicking confirm will not create a real booking.</p>
+            <p><span className="font-semibold">{t('address')}:</span> {selectedStation?.address}</p>
+            <p><span className="font-semibold">{t('available_slots')}:</span> {availableSlots}</p>
+            <p className="text-sm text-muted-foreground pt-4">{t('this_is_a_demo')}</p>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
-            <Button onClick={() => setIsModalOpen(false)} className="shadow-accent/40 shadow-md">Confirm</Button>
+            <Button variant="outline" onClick={() => setIsModalOpen(false)}>{t('cancel')}</Button>
+            <Button onClick={() => setIsModalOpen(false)} className="shadow-accent/40 shadow-md">{t('confirm')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -249,3 +251,4 @@ export default function MapInner() {
       `}</style>
     </>
   );
+}
