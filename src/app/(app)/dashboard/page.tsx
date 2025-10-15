@@ -59,27 +59,52 @@ const featureCards = [
 ];
 
 const CarAnimation = () => (
-  <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
-    {[...Array(3)].map((_, i) => (
-      <motion.div
-        key={i}
-        className="absolute"
-        style={{ top: `${20 + i * 25}%`, right: '-10%' }}
-        animate={{ 
-          right: ['-10%', '110%'],
-        }}
-        transition={{
-          duration: 15 + Math.random() * 10,
-          repeat: Infinity,
-          ease: "linear",
-          delay: i * 5
-        }}
-      >
-        <CarFront className="w-16 h-16 text-primary/30" />
-      </motion.div>
-    ))}
-  </div>
-);
+    <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+      {[...Array(5)].map((_, i) => {
+        const isReversed = i % 2 === 0;
+        const duration = 15 + Math.random() * 15;
+        const size = 16 + Math.random() * 32;
+        const yPos = 10 + Math.random() * 80;
+  
+        return (
+          <motion.div
+            key={i}
+            className="absolute"
+            style={{
+              top: `${yPos}%`,
+              left: isReversed ? '110%' : '-10%',
+              opacity: 0.1 + Math.random() * 0.4,
+            }}
+            animate={{
+              left: isReversed ? '-10%' : '110%',
+              y: [`${yPos}%`, `${yPos + Math.random() * 2 - 1}%`, `${yPos}%`],
+            }}
+            transition={{
+              duration: duration,
+              repeat: Infinity,
+              ease: "linear",
+              delay: Math.random() * duration,
+              y: {
+                duration: 2 + Math.random() * 2,
+                repeat: Infinity,
+                ease: 'easeInOut',
+                yoyo: Infinity
+              }
+            }}
+          >
+            <CarFront
+              className="text-primary"
+              style={{
+                width: size,
+                height: size,
+                transform: `rotateY(${isReversed ? 180 : 0}deg)`,
+              }}
+            />
+          </motion.div>
+        );
+      })}
+    </div>
+  );
 
 
 export default function DashboardPage() {
