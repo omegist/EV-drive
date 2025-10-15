@@ -4,7 +4,7 @@
 import 'leaflet/dist/leaflet.css';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import L from 'leaflet';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './ui/dialog';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -223,7 +223,7 @@ export default function MapInner({ filterNearby }: { filterNearby?: boolean }) {
         <div className="flex h-full w-full items-center justify-center bg-background">
             <div className="text-center text-muted-foreground">
                 <Loader className="mx-auto h-16 w-16 animate-spin text-primary" />
-                <p className="mt-4 font-headline text-lg">{t('getting_location')}</p>
+                <p className="mt-4 font-headline text-lg">${t('getting_location')}</p>
             </div>
         </div>
      )
@@ -328,3 +328,5 @@ export default function MapInner({ filterNearby }: { filterNearby?: boolean }) {
     </div>
   );
 }
+
+    
