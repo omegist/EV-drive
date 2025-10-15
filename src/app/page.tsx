@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -79,11 +80,6 @@ export default function Home() {
               <Button size="lg" className="w-full sm:w-auto font-bold text-lg py-6 px-8 shadow-[0_0_20px_hsl(var(--primary)/0.5)] transition-all hover:shadow-[0_0_30px_hsl(var(--primary)/0.7)]">
                 Launch App
                 <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-             <Link href="/trip-planner" passHref>
-              <Button size="lg" variant="outline" className="w-full sm:w-auto font-bold text-lg py-6 px-8 border-accent/50 text-accent-foreground shadow-[0_0_20px_hsl(var(--accent)/0.3)] transition-all hover:shadow-[0_0_30px_hsl(var(--accent)/0.5)] hover:bg-accent/10">
-                Plan a Trip
               </Button>
             </Link>
           </motion.div>
