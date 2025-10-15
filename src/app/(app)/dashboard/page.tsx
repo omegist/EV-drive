@@ -58,34 +58,50 @@ const featureCards = [
   }
 ];
 
-const CarAnimation = () => (
-    <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-      {[...Array(5)].map((_, i) => {
+const CarAnimation = () => {
+    const [cars, setCars] = useState<any[]>([]);
+  
+    useEffect(() => {
+      const generatedCars = [...Array(5)].map((_, i) => {
         const isReversed = i % 2 === 0;
         const duration = 15 + Math.random() * 15;
-        const size = 16 + Math.random() * 32;
-        const yPos = 10 + Math.random() * 80;
+        return {
+          id: i,
+          isReversed,
+          duration,
+          size: 16 + Math.random() * 32,
+          yPos: 10 + Math.random() * 80,
+          opacity: 0.1 + Math.random() * 0.4,
+          yAnimDuration: 2 + Math.random() * 2,
+          delay: Math.random() * duration,
+          yOffset: Math.random() * 2 - 1,
+        };
+      });
+      setCars(generatedCars);
+    }, []);
   
-        return (
+    return (
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        {cars.map((car) => (
           <motion.div
-            key={i}
+            key={car.id}
             className="absolute"
             style={{
-              top: `${yPos}%`,
-              left: isReversed ? '110%' : '-10%',
-              opacity: 0.1 + Math.random() * 0.4,
+              top: `${car.yPos}%`,
+              left: car.isReversed ? '110%' : '-10%',
+              opacity: car.opacity,
             }}
             animate={{
-              left: isReversed ? '-10%' : '110%',
-              y: [`${yPos}%`, `${yPos + Math.random() * 2 - 1}%`, `${yPos}%`],
+              left: car.isReversed ? '-10%' : '110%',
+              y: [`${car.yPos}%`, `${car.yPos + car.yOffset}%`, `${car.yPos}%`],
             }}
             transition={{
-              duration: duration,
+              duration: car.duration,
               repeat: Infinity,
               ease: "linear",
-              delay: Math.random() * duration,
+              delay: car.delay,
               y: {
-                duration: 2 + Math.random() * 2,
+                duration: car.yAnimDuration,
                 repeat: Infinity,
                 ease: 'easeInOut',
                 yoyo: Infinity
@@ -95,16 +111,16 @@ const CarAnimation = () => (
             <CarFront
               className="text-primary"
               style={{
-                width: size,
-                height: size,
-                transform: `rotateY(${isReversed ? 180 : 0}deg)`,
+                width: car.size,
+                height: car.size,
+                transform: `rotateY(${car.isReversed ? 180 : 0}deg)`,
               }}
             />
           </motion.div>
-        );
-      })}
-    </div>
-  );
+        ))}
+      </div>
+    );
+  };
 
 
 export default function DashboardPage() {
