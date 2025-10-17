@@ -30,7 +30,7 @@ const ChargingBattery = () => {
           ease: 'easeInOut',
         }}
       />
-      <BatteryCharging className="w-8 h-8 text-primary z-10" />
+      <BatteryCharging className="w-8 h-8 text-primary z-10 [filter:drop-shadow(0_0_3px_hsl(var(--primary)))]" />
     </div>
   );
 };
